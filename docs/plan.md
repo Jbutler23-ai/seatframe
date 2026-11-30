@@ -1,26 +1,26 @@
 # Seatframe system plan
 
-The first real venue is Gainbridge Fieldhouse. Start with its basketball layout, then a separately documented concert configuration. The larger product will cover US NFL, MLB, NHL, and NBA venues through the same venue-pack format. A user selects a section, row, and seat, moves from an overview into that view, compares seats, checks modeled obstructions, and locates concessions along permitted walking routes.
+Build an offline system for designing fictional stadiums and arenas and inspecting their seat views. A user will create seating tiers, select a section, row, and seat, move from an overview into that view, compare event layouts, inspect modeled obstructions, and locate invented concessions along permitted walking routes.
 
-The repository currently contains a Gainbridge source record plus a fictional geometry test fixture and static game/concert previews. There is no Gainbridge mesh or verified seat-coordinate set yet. Everything below is planned. A convincing stadium image alone does not establish an accurate seat view.
+The repository currently contains one fictional seating-bank fixture, a perspective camera, and static game/concert SVG previews. It does not yet have a complete bowl, occlusion, animation, routing, or an editor. Everything below is planned. Each area may need several implementation and validation sessions.
 
-## Data and coverage
+## Synthetic inputs and coverage
 
-Begin with the [Gainbridge modeling brief](gainbridge.md). Reconcile the available section maps, seating references, concession locations, and event layouts. Build original geometry from sources that can be used for that purpose. Record which dimensions are measured, inferred, or still unknown, and establish calibration points before evaluating seat views.
+Generate venue geometry from explicit dimensions and editable parameters. Use invented section identifiers, seat numbering, concessions, access rules, and event layouts. All examples, regression fixtures, and scale corpora remain synthetic. No real venue reconstruction, third-party dataset, downloaded asset, or ticket inventory is required.
 
-Real-venue modeling requires usable source data, permission to distribute any supplied assets, a seat manifest, event-specific layouts, and checks against the building. A public map or existing online viewer is a reference, not an already acquired geometry dataset. Do not silently fill gaps with invented dimensions and label the result verified. An early Gainbridge reconstruction may remain approximate while those gaps are resolved.
+Start with straight banks and curved tiers, then build contrasting fictional football bowls, asymmetric baseball parks, and basketball/hockey conversions. Include narrow aisles, overhangs, discontinuous numbering, obstructed seats, and disconnected routes. These variations should exercise different geometry and constraints rather than rename copies of one bowl.
 
-Keep separate synthetic fixtures for numerical tests, malformed inputs, unusual bowl shapes, and configurable obstructions. After the Gainbridge workflow is established, extend the format to football bowls, asymmetric baseball parks, and basketball/hockey conversions. National coverage is a venue-by-venue modeling and validation effort, not a list of renamed copies of the same bowl.
+Keep small hand-calculated fixtures separate from larger seeded generated scenes. Save generator parameters and seeds so failures can be reproduced. Reference coordinates, ray intersections, and route results must come from independent calculations or simple reference implementations, not the optimized path under test.
 
-Record each pack's source, units, revision, supported configurations, validation evidence, and coverage. Distinguish synthetic geometry, approximate reconstructions, and validated measurements. A venue shared by several teams should retain one building identity, with dated configurations and aliases. Unsupported seats or event layouts must remain unavailable rather than pointing to a nearby substitute.
+Record each pack's synthetic origin, units, parameters, revision, supported configurations, and validation evidence. One fictional building retains a stable identity across its event configurations. Unsupported seats or layouts must remain unavailable rather than pointing to a nearby substitute. A successful check establishes consistency with the synthetic model, not accuracy at an actual venue.
 
 ## Geometry and seat identity
 
-Develop a versioned format for parametric seating tiers, curved rows, aisles, portals, floors, overhangs, rails, columns, screens, and optional local mesh assets. Compile editable parameters into a scene graph and collision geometry. Preserve stable section/row/seat identifiers through compilation and edits; do not assume numbering is continuous or that adjacent numbers are physically adjacent.
+Develop a versioned format for parametric seating tiers, curved rows, aisles, portals, floors, overhangs, rails, columns, screens, and generated meshes. Compile editable parameters into a scene graph and collision geometry. Preserve stable section/row/seat identifiers through compilation and edits; do not assume numbering is continuous or that adjacent numbers are physically adjacent.
 
 Map seats to floor coordinates, orientation, and a configurable eye offset. Check units, axes, transforms, bounds, duplicate identifiers, impossible row spacing, and intersections. Import/export must preserve the same seat positions and route connections. Define migrations and reject unsupported versions before replacing a usable pack.
 
-First milestone: map the Gainbridge source coverage and build a first tier reconstruction with explicit measurement assumptions. Verify a supported set of section/row/seat identifiers against the references before exposing their views. An independent reader should recover the same seat positions from an exported pack. Keep unknown seats unsupported.
+First milestone: define a versioned venue pack and compile straight and curved synthetic tiers with explicit seat identities. Compare their positions with hand-calculated fixtures. An independent reader should recover the same seat positions from an exported pack, while the existing demonstration input remains usable. This milestone is not implemented yet.
 
 ## Event layouts
 
@@ -34,7 +34,7 @@ Implement seat-oriented cameras, adjustable eye height and field of view, near-p
 
 Build a spatial index for ray/triangle intersections and obstruction queries. Compare the accelerated path against an independent brute-force reference. Distinguish opaque obstructions from glass and netting; define what the visualization does with each material. Measure visibility toward specified regions of the field or stage rather than issuing one unexplained seat-quality score.
 
-Camera paths should avoid solid geometry, end at the selected eye point, and remain tied to the same layout revision. Crowd size, posture, equipment changes, weather, and other unmodeled conditions prevent a promise of exactly what a spectator will experience.
+Camera paths should avoid solid geometry, end at the selected eye point, and remain tied to the same layout revision. Any crowd posture or equipment variants must be explicit synthetic inputs. A modeled sightline is not a prediction of what a spectator will experience at a real event.
 
 ## Offline rendering and interaction
 
@@ -48,7 +48,7 @@ Move compilation and rendering into cancellable workers. Bound queues and caches
 
 Represent concourses, portals, stairs, ramps, elevators, doors, and concessions as a graph connected to seats. Route by allowed paths and levels, not straight-line distance. Support step-free route preferences, closed links, and restricted ticket areas. A step-free route is a modeled option, not a certification of accessibility.
 
-Return an explicit unreachable result when no permitted path exists. Keep route distance separate from any walking-time estimate. Concession names, opening conditions, and layout revisions must share provenance; an offline fixture cannot assert a stand is open in real time.
+Return an explicit unreachable result when no permitted path exists. Keep route distance separate from any walking-time estimate. Invent concession names and opening/closure conditions, store them with the same layout revision, and include closures in route fixtures. These are simulated conditions, not live opening-status claims.
 
 ## Checks and scale
 
@@ -60,18 +60,10 @@ Return an explicit unreachable result when no permitted path exists. Keep route 
 - Qualify a synthetic venue with 100,000 seat records, 250,000 scene triangles, and 500 points of interest within 1 GiB of total application process memory, including workers and the viewer. Bound cached views and rendered image size. This is an unmeasured target, not the capacity of the current starter.
 - Record load time, selected-seat render time, query time, image settings, corpus, hardware, and memory together. Run the supported workflow on Windows and Linux.
 
-These checks establish behavior on known geometry. Real venues require a separate validation set with surveyed coordinates or calibrated reference views, including known obstructed seats. Test tolerances for real data must reflect its measurement uncertainty.
+These checks are future acceptance gates, not results established by the starter. They qualify behavior on declared synthetic geometry only. Real-venue coverage and measured seat-view accuracy are outside this project scope.
 
 ## Work sequence
 
-Begin with Gainbridge's source record, the venue format, a tier reconstruction, and independent geometry fixtures. Then add a documented concert layout, camera transitions, obstruction queries, and software rendering. Build the walking graph and local editor against those shared revisions. Follow with worker coordination, caching, pack migration, failure testing, scale qualification, and additional venues.
+Begin with the venue format, parametric tiers, and independent geometry fixtures. Then add configurable concert layouts, camera transitions, obstruction queries, and software rendering. Build the walking graph and local editor against those shared revisions. Follow with worker coordination, caching, pack migration, failure testing, and scale qualification across the synthetic corpus.
 
-Each area will need several implementation and validation passes. Completing an early milestone leaves the larger system and venue coverage ahead.
-
-## Design references
-
-- [3D Digital Venue: architectural data and seating-manifest integration](https://3ddigitalvenue.com/seat-view-technology-for-ticketing-platform-how-it-works-and-what-integration-requires/). The provider describes the data behind its models and seat-ID mapping; its service and models are not bundled here.
-- [Ticketmaster Discovery API](https://developer.ticketmaster.com/products-and-docs/apis/discovery-api/v2/). The documented event seatmap is a static image URL, not a supplied 3D seat-coordinate dataset. Live ticket integration is outside the offline engine.
-- [Rams stadium navigation](https://www.therams.com/game-day/navigating). The official guide illustrates why paths and ticket-area restrictions matter when finding nearby amenities.
-
-References inform the design. No provider code, maps, photographs, or venue meshes have been copied into this repository.
+Completing an early milestone leaves the larger system ahead. Keep the current starter small; add each subsystem only when its inputs, failure behavior, and checks are defined.
