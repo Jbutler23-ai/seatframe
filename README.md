@@ -1,18 +1,18 @@
 # Seatframe
 
-Seatframe is the beginning of an offline 3D venue-design and seat-preview system in Python. The goal is to build fictional stadiums and arenas, select a section, row, and seat, compare game and concert views, and find modeled concessions along walking routes.
-
-The project uses synthetic geometry and invented venue data throughout. It does not need real seating charts, venue measurements, ticket feeds, photographs, or third-party datasets.
+Seatframe is an early Python project for CPU rendering and visibility queries over large fictional venues. The main work is keeping geometry, clipping, occlusion and scene updates correct as a venue changes. Seat previews are the way to inspect that engine.
 
 ## Starting point
 
-The code currently has a small fictional seating section, a perspective camera, and static SVG previews for game and concert layouts. The game fixture contains a court; the concert fixture adds a stage. Both use the same seat coordinates. Simple stand outlines provide context.
+The starter has one fictional seating section, a perspective camera and static SVG previews for game and concert layouts. It also has a separate scalar reference that checks a sightline against one opaque triangle using rational arithmetic.
 
-These are schematic views of 3D geometry. There is no animation, surface occlusion, full seating bowl, realistic lighting, concession routing, or interactive editor yet. The outlines can show through one another. This is not an actual view from a real ticketed seat.
+The reference counts triangle edges as hits and excludes the eye and target endpoints. It rejects coplanar segments and degenerate geometry instead of calling them clear. It is not connected to the SVG preview. The preview is still a wireframe with no hidden surface removal.
+
+There is no full renderer, spatial index, complete venue, route planner, animation or editor yet. All scenes and fixtures use generated geometry and invented data.
 
 ## Run
 
-Use Python 3.11 or newer from this directory. The starter uses only the standard library.
+Use Python 3.11 or newer from this directory. There are no runtime dependencies.
 
 ```sh
 python -m seatframe examples/demo-arena.json --section 101 --row 4 --seat 8 --layout game --output game.svg
@@ -20,12 +20,10 @@ python -m seatframe examples/demo-arena.json --section 101 --row 4 --seat 8 --la
 python -m unittest discover -s tests -v
 ```
 
-Open the generated SVG files in a browser. Output paths must be new files in an existing directory. Change the row or seat to produce another perspective.
-
-The fixture uses meters: x runs across the section, y runs toward the playing area, and z is up. Seat and row numbers start at 1. Later rows are farther from the playing area and higher. Eye height and vertical field of view are explicit camera settings, not measurements of a particular spectator.
+Open the SVG files in a browser. Output paths must be new files in an existing directory. Coordinates use meters, with x across the section, y toward the playing area and z up. Seat and row numbers start at 1.
 
 ## Work ahead
 
-The [system plan](docs/plan.md) starts with versioned parametric venue packs, then covers curved seating, stable seat identities, event configurations, visibility, software rendering, animation, routing, editing, and validation. Those features are planned; the current starter only draws the small fixture described above.
+The [plan](docs/plan.md) covers the rendering and visibility engine. The [proposed benchmarks](docs/benchmarks.md) define scene size, route updates, image timing and correctness checks. Routing is a check that geometry edits and layout revisions remain consistent, rather than the main application.
 
-The starter runs without internet access, a GPU, Docker, sound, accounts, or external services. Code and synthetic fixtures are under the [MIT license](LICENSE).
+The targets include 100,000 seats and 250,000 unique triangles with bounded chair instances. None of the scale or timing targets has been measured. The project runs offline on the CPU and uses no real venue data or external assets. Code and fixtures use the [MIT license](LICENSE).
